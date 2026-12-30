@@ -16,4 +16,5 @@ API docs: http://127.0.0.1:8000/docs
 - [x] Phase 2: upload and text extraction
 - [x] Phase 3: cleaning and chunking
 - [x] Phase 4: embeddings
-- [ ] Phases 5-14
+- [x] Phase 5: ChromaDB and FAISS
+- [ ] Phases 6-14

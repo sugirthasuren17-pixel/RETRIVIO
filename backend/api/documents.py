@@ -11,6 +11,7 @@ from backend.database.db import connect
 from backend.document_processing.chunker import split_text
 from backend.document_processing.cleaner import clean_text
 from backend.document_processing.extractor import EXTRACTORS, extract
+from backend.vector_store import chroma_store
 
 log = logging.getLogger("retrivio")
 router = APIRouter(prefix="/api/documents", tags=["documents"])
@@ -82,6 +83,7 @@ def process(document_id: str, chunk_size: int | None = None, overlap: int | None
     # Chunk each page separately so every chunk has one exact page number.
     chunks = [(n, piece) for n, t in pages for piece in split_text(clean_text(t), size, overlap)]
     page_count = len(pages) if pages and doc["file_type"] == ".pdf" else None
+    chroma_store.remove(document_id)  # old vectors no longer match the new chunks
     with connect() as conn:
         conn.execute("DELETE FROM pages WHERE document_id = ?", (document_id,))
         conn.executemany("INSERT INTO pages VALUES (?, ?, ?)", [(document_id, n, t) for n, t in pages])
@@ -123,6 +125,7 @@ def get_text(document_id: str) -> list[dict]:
 def delete(document_id: str) -> dict:
     with connect() as conn:
         doc = find(conn, document_id)
+        chroma_store.remove(document_id)
         stored_path(document_id, doc["file_type"]).unlink(missing_ok=True)
         conn.execute("DELETE FROM documents WHERE id = ?", (document_id,))
     return {"deleted": document_id}

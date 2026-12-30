@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from backend.api.documents import router as documents_router
 from backend.api.embeddings import router as embeddings_router
+from backend.api.vectors import router as vectors_router
 from backend.config import get_settings
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -19,6 +20,7 @@ settings.chroma_dir.mkdir(parents=True, exist_ok=True)
 app = FastAPI(title=settings.app_name, version="0.1.0")
 app.include_router(documents_router)
 app.include_router(embeddings_router)
+app.include_router(vectors_router)
 # CORS lets the React dev server (another port) call this API.
 app.add_middleware(
     CORSMiddleware,
